@@ -1,8 +1,10 @@
-// Android/Bionic entry point. Set schema-required public configuration before
-// importing Freebuff, because the standalone executable has no shell wrapper.
+// Android/Bionic entry point. Set Freebuff production configuration before
+// importing the CLI. Login happens on freebuff.com, and bearer-token API calls
+// must be sent to the same first-party service, not the legacy codebuff.com host.
 const defaults: Record<string, string> = {
   NEXT_PUBLIC_CB_ENVIRONMENT: "prod",
-  NEXT_PUBLIC_CODEBUFF_APP_URL: "https://codebuff.com",
+  NEXT_PUBLIC_CODEBUFF_APP_URL: "https://freebuff.com",
+  NEXT_PUBLIC_FREEBUFF_APP_URL: "https://freebuff.com",
   NEXT_PUBLIC_SUPPORT_EMAIL: "support@freebuff.com",
   NEXT_PUBLIC_POSTHOG_API_KEY: "ci-not-a-key",
   NEXT_PUBLIC_POSTHOG_HOST_URL: "https://us.i.posthog.com",
