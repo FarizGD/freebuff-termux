@@ -4,8 +4,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SOURCE="${1:-$ROOT/android-package/@opentui/core-android-arm64}"
-CORE_PACKAGE="$ROOT/node_modules/@opentui/core"
-DEST="$ROOT/node_modules/@opentui/core-android-arm64"
+NODE_MODULES="$ROOT/node_modules"
+if [ ! -f "$NODE_MODULES/@opentui/core/package.json" ] && [ -f "$ROOT/cli/node_modules/@opentui/core/package.json" ]; then
+  NODE_MODULES="$ROOT/cli/node_modules"
+fi
+CORE_PACKAGE="$NODE_MODULES/@opentui/core"
+DEST="$NODE_MODULES/@opentui/core-android-arm64"
 
 fail() {
   printf '[FAIL] %s\n' "$*" >&2
