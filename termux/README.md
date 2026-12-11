@@ -10,15 +10,25 @@ Experimental native Android/Termux port of the Freebuff CLI.
 - No root, PRoot, desktop server, or emulator
 - Preserve Freebuff's agent runtime, authentication, API client, and CLI behavior
 
-## Runtime
+## Install or update
 
-The build uses the pinned Bionic Bun runtime from https://github.com/bd-loser/bun-termux. On the Nubia A56, install it from the repository checkout:
+Install the latest stable Android ARM64 release directly in Termux:
 
 ~~~sh
-bash termux/install-bun.sh
+pkg install curl coreutils ripgrep
+curl -fsSL https://raw.githubusercontent.com/FarizGD/freebuff-termux/main/termux/install.sh | bash
 ~~~
 
-The installer verifies the release checksum and installs only inside Termux.
+The installer downloads the standalone `freebuff` executable, `tree-sitter.wasm`, and `SHA256SUMS` from the latest GitHub Release. It verifies the checksums before installing the files into `$PREFIX/bin`.
+
+Run the same command again to update. The installer requires Android ARM64 Termux, `curl`, and `sha256sum`. It does not require root.
+
+Start Freebuff from the project directory you want it to work in:
+
+~~~sh
+cd ~/your-project
+freebuff
+~~~
 
 ## Run from source
 
@@ -67,25 +77,20 @@ The AndroidTUI package is maintained by bd-loser: https://github.com/bd-loser/op
 
 ## Standalone Android binary
 
-GitHub Actions builds the executable inside termux/termux-docker:aarch64, using the same Bionic Bun runtime that performs the compile. This avoids accidentally embedding a glibc Bun runtime.
+GitHub Actions builds the executable inside `termux/termux-docker:aarch64`, using the same Bionic Bun runtime that performs the compile. This avoids accidentally embedding a glibc Bun runtime.
 
-Open Actions → AndroidTUI Termux Build → Run workflow. On success, download the freebuff-androidtui-arm64 artifact. It contains:
+Each successful non-PR build deletes the previous Android release and publishes a new **stable (non-prerelease)** GitHub Release with a unique build tag. This is intentional: the installer uses GitHub's `/releases/latest/download` endpoint, which does not select prereleases.
 
-- freebuff: standalone AArch64/Bionic executable
-- tree-sitter.wasm: runtime asset placed beside the executable
-- SHA256SUMS: integrity manifest
+Release assets:
 
-On the device:
+- `freebuff`: standalone AArch64/Bionic executable
+- `tree-sitter.wasm`: runtime asset installed beside the executable
+- `SHA256SUMS`: integrity manifest
 
-~~~sh
-pkg install ripgrep
-cd ~/your-project
-# Copy freebuff and tree-sitter.wasm into this directory first.
-sha256sum --check SHA256SUMS
-chmod +x freebuff
-./freebuff --help
-./freebuff
-~~~
+Useful links:
+
+- Actions: https://github.com/FarizGD/freebuff-termux/actions
+- Latest release: https://github.com/FarizGD/freebuff-termux/releases/latest
 
 ## Verification status
 
