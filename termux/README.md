@@ -50,7 +50,25 @@ The experimental workflow is `.github/workflows/android-termux.yml`. It checks o
 
 Run it from **Actions → Android Termux Native Renderer → Run workflow**, or let a change under `termux/` trigger it. On success, the workflow verifies an AArch64 ELF with Bionic dependencies and uploads it as `opentui-0.3.4-android-arm64` for 14 days.
 
-This workflow now packages the verified library as the matching `@opentui/core-android-arm64` module, including Bun's file-asset entry point and a SHA-256 manifest. The CLI-side native-bundle validator recognizes the Android target. The matching OpenTUI 0.3.4 runtime patch and Termux installer are being added so the module can be loaded by the existing FFI renderer path. A successful cross-build still does not prove the Android dynamic linker can load it; that requires an on-device smoke test.
+This workflow packages the verified library as the matching `@opentui/core-android-arm64` module, including Bun's file-asset entry point and a SHA-256 manifest. The Termux installer places it in this checkout and patches the exact OpenTUI 0.3.4 resolver. The native loader smoke test has now passed on the target Android ARM64 device, confirming that Bun FFI can load the Bionic renderer.
+
+## Run Freebuff on Termux
+
+After installing the repository dependencies and the Android renderer artifact, launch the existing CLI from any project directory:
+
+```sh
+bash /path/to/freebuff-termux/termux/run.sh
+```
+
+Or, from the repository root:
+
+```sh
+bash termux/run.sh
+```
+
+The launcher verifies Termux ARM64, the Android Bun runtime, the OpenTUI 0.3.4 packages, and the installed native renderer. It applies the idempotent Android resolver patch, builds the bundled agent registry, then starts the original Freebuff CLI entry point while preserving the directory you launched it from. It does not use root or change Android system settings.
+
+The renderer smoke test proves native loading only. The first full CLI launch is still the integration test for startup dependencies, authentication, and interactive input.
 
 ## Why a native renderer build is required
 
@@ -80,5 +98,5 @@ The current Freebuff dependency is `@opentui/core@0.3.4` / `@opentui/react@0.3.4
 2. Install and verify a pinned Bun-for-Termux runtime.
 3. Keep the renderer API pinned to Freebuff's OpenTUI 0.3.4 and add the Android native-package resolution branch.
 4. Package the Bionic renderer as `@opentui/core-android-arm64` and install it into the project without touching Android system files.
-5. Add smoke tests for native loading, TTY input, rendering, and agent execution.
-6. Test on a real ARM64 Termux device before calling the port usable.
+5. Launch the original CLI through `termux/run.sh` and fix any Android-specific startup incompatibilities.
+6. Verify TTY input, terminal restoration, authentication, and a real agent request on the ARM64 Termux device.
