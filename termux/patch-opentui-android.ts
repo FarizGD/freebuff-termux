@@ -1,24 +1,50 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 
 const root = resolve(import.meta.dir, '..')
-const rootNodeModules = resolve(root, 'node_modules')
-const cliNodeModules = resolve(root, 'cli/node_modules')
-const nodeModules = existsSync(resolve(rootNodeModules, '@opentui/core/package.json'))
-  ? rootNodeModules
-  : cliNodeModules
-const coreDir = resolve(nodeModules, '@opentui/core')
-const packageJsonPath = resolve(coreDir, 'package.json')
-const zigPath = resolve(coreDir, 'src/zig.ts')
+const sourcePackage = resolve(process.argv[2] ?? resolve(root, 'android-package/@opentui/core-android-arm64'))
+const importer = resolve(root, 'cli/src/entry.ts')
 const marker = '// FREEBUFF_ANDROID_NATIVE_RENDERER: keep Android on the exact 0.3.4 FFI ABI.'
 
-if (!existsSync(packageJsonPath) || !existsSync(zigPath)) {
-  throw new Error('OpenTUI is not installed. Run bun install from the Freebuff repository first.')
+// Resolve the package exactly as the CLI does. Bun's isolated linker stores
+// workspace dependencies under node_modules/.bun, not necessarily at the
+// repository root or cli/node_modules.
+let resolvedEntry: string
+try {
+  resolvedEntry = Bun.resolveSync('@opentui/core', importer)
+} catch (error) {
+  throw new Error(`Cannot resolve @opentui/core from the CLI entrypoint: ${String(error)}`)
 }
 
-const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as { version?: string }
-if (packageJson.version !== '0.3.4') {
-  throw new Error(`Expected @opentui/core 0.3.4, found ${packageJson.version ?? 'unknown'}`)
+let coreDir = dirname(resolvedEntry)
+let packageJsonPath = ''
+for (let current = coreDir; ; current = dirname(current)) {
+  const candidate = resolve(current, 'package.json')
+  if (existsSync(candidate)) {
+    const metadata = JSON.parse(readFileSync(candidate, 'utf8')) as { name?: string; version?: string }
+    if (metadata.name === '@opentui/core') {
+      if (metadata.version !== '0.3.4') {
+        throw new Error(`Expected @opentui/core 0.3.4, found ${metadata.version ?? 'unknown'}`)
+      }
+      coreDir = current
+      packageJsonPath = candidate
+      break
+    }
+  }
+  if (current === dirname(current)) {
+    throw new Error(`Resolved @opentui/core entrypoint has no matching package.json: ${resolvedEntry}`)
+  }
+}
+
+const zigPath = resolve(coreDir, 'src/zig.ts')
+if (!existsSync(zigPath)) {
+  throw new Error(`@opentui/core 0.3.4 source file is missing: ${zigPath}`)
+}
+
+const nativePackageDir = resolve(dirname(coreDir), 'core-android-arm64')
+const nativeLibrary = resolve(nativePackageDir, 'libopentui.so')
+if (!existsSync(resolve(sourcePackage, 'libopentui.so')) || !existsSync(resolve(sourcePackage, 'package.json'))) {
+  throw new Error(`Android renderer package is incomplete: ${sourcePackage}`)
 }
 
 const source = readFileSync(zigPath, 'utf8')
@@ -35,13 +61,15 @@ if (!source.includes(marker)) {
   }
 `
   writeFileSync(zigPath, source.replace(anchor, addition))
-  console.log('[OK] Patched OpenTUI 0.3.4 to resolve the Android ARM64 renderer.')
+  console.log('[OK] Patched the resolved OpenTUI 0.3.4 source.')
 } else {
-  console.log('[OK] OpenTUI Android native-package resolver is already patched.')
+  console.log('[OK] OpenTUI Android resolver is already patched.')
 }
 
-const nativeLibrary = resolve(nodeModules, '@opentui/core-android-arm64/libopentui.so')
+cpSync(sourcePackage, nativePackageDir, { recursive: true, force: true })
 if (!existsSync(nativeLibrary)) {
-  throw new Error('Android renderer package is missing libopentui.so. Install the renderer artifact first.')
+  throw new Error(`Android renderer package was not installed beside OpenTUI: ${nativePackageDir}`)
 }
-console.log('[OK] Android native package is present.')
+
+console.log(`[OK] OpenTUI resolved from: ${coreDir}`)
+console.log(`[OK] Android native package installed at: ${nativePackageDir}`)
