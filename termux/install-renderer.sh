@@ -8,7 +8,7 @@ CORE_PACKAGE="$ROOT/node_modules/@opentui/core"
 DEST="$ROOT/node_modules/@opentui/core-android-arm64"
 
 fail() {
-  printf '[FAIL] %s\\n' "$*" >&2
+  printf '[FAIL] %s\n' "$*" >&2
   exit 1
 }
 
@@ -36,4 +36,4 @@ mkdir -p "$DEST"
 cp -a "$SOURCE/." "$DEST/"
 bun "$ROOT/termux/patch-opentui-android.ts"
 
-printf '[OK] Installed Android OpenTUI 0.3.4 renderer in this Freebuff checkout.\\n'
+printf '[OK] Installed Android OpenTUI 0.3.4 renderer in this Freebuff checkout.\n'
