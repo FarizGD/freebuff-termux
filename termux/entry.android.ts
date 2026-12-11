@@ -1,9 +1,9 @@
 // Android/Bionic entry point. Set Freebuff production configuration before
 // importing the CLI. Both the browser login flow and authenticated API calls
-// use Freebuff's first-party production host.
+// use the upstream split: codebuff.com for authenticated API requests and freebuff.com for browser login.
 const defaults: Record<string, string> = {
   NEXT_PUBLIC_CB_ENVIRONMENT: "prod",
-  NEXT_PUBLIC_CODEBUFF_APP_URL: "https://freebuff.com",
+  NEXT_PUBLIC_CODEBUFF_APP_URL: "https://codebuff.com",
   NEXT_PUBLIC_FREEBUFF_APP_URL: "https://freebuff.com",
   NEXT_PUBLIC_SUPPORT_EMAIL: "support@freebuff.com",
   NEXT_PUBLIC_POSTHOG_API_KEY: "ci-not-a-key",
