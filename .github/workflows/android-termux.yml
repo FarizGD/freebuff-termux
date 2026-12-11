@@ -27,6 +27,7 @@ jobs:
     env:
       OPENTUI_VERSION: v0.3.4
       OPENTUI_DIR: ${{ github.workspace }}/opentui
+      ANDROID_NDK_VERSION: 27.2.12479018
     steps:
       - name: Checkout Freebuff
         uses: actions/checkout@v6
@@ -36,16 +37,41 @@ jobs:
         with:
           version: 0.15.2
 
+      - name: Install Android SDK and NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android NDK
+        run: sdkmanager --install "ndk;${ANDROID_NDK_VERSION}"
+
       - name: Verify toolchain
         run: |
           zig version
           test "$(zig version)" = "0.15.2"
+          test -d "$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION"
 
-      - name: Fetch matching OpenTUI source
+      - name: Fetch matching OpenTUI source and apply Android patch
         run: |
           git clone --depth 1 --branch "$OPENTUI_VERSION" https://github.com/anomalyco/opentui.git "$OPENTUI_DIR"
           git -C "$OPENTUI_DIR" rev-parse HEAD
           test "$(git -C "$OPENTUI_DIR" describe --tags --exact-match)" = "$OPENTUI_VERSION"
+          git -C "$OPENTUI_DIR" apply "$GITHUB_WORKSPACE/termux/patches/opentui-0.3.4-android-bionic.patch"
+
+      - name: Configure Android Bionic sysroot
+        run: |
+          set -euo pipefail
+          SYSROOT="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+          LIBDIR="$SYSROOT/usr/lib/aarch64-linux-android/29"
+          test -f "$LIBDIR/libdl.so"
+          test -f "$LIBDIR/libc.so"
+          cat > "$OPENTUI_DIR/packages/core/src/zig/android-libc.txt" <<EOF
+          include_dir=$SYSROOT/usr/include
+          sys_include_dir=$SYSROOT/usr/include/aarch64-linux-android
+          crt_dir=$LIBDIR
+          msvc_lib_dir=
+          kernel32_lib_dir=
+          gcc_dir=
+          EOF
+          cat "$OPENTUI_DIR/packages/core/src/zig/android-libc.txt"
 
       - name: Build Android ARM64 native renderer
         working-directory: opentui/packages/core/src/zig
@@ -60,6 +86,11 @@ jobs:
           file "$LIBRARY"
           readelf -h "$LIBRARY"
           readelf -h "$LIBRARY" | grep -q 'Machine:.*AArch64'
+          readelf -d "$LIBRARY" | grep -E 'NEEDED.*(libc.so|libdl.so)'
+          if readelf -d "$LIBRARY" | grep -q 'libpthread.so'; then
+            echo "Unexpected dependency on libpthread.so"
+            exit 1
+          fi
           echo "ANDROID_RENDERER_LIBRARY=$LIBRARY" >> "$GITHUB_ENV"
 
       - name: Upload renderer artifact
