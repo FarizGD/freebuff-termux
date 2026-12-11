@@ -19,7 +19,7 @@ on:
       - "bun.lock"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: androidtui-termux-${{ github.workflow }}-${{ github.ref }}
@@ -48,13 +48,22 @@ jobs:
             termux/termux-docker:aarch64 \
             bash /workspace/termux/build-binary.sh
 
-      - name: Upload Android ARM64 build
-        uses: actions/upload-artifact@v6
-        with:
-          name: freebuff-androidtui-arm64
-          path: |
-            freebuff-out/freebuff
-            freebuff-out/tree-sitter.wasm
-            freebuff-out/SHA256SUMS
-          if-no-files-found: error
-          retention-days: 14
+      - name: Publish Android ARM64 release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="termux-android-arm64"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
+            --title "Freebuff for Termux (Android ARM64)" \
+            --notes "Rolling Android ARM64 build of Freebuff using AndroidTUI. Built from commit $GITHUB_SHA. Install and launch instructions are in the repository's termux/README.md." \
+            --target "$GITHUB_SHA" \
+            --prerelease
+          gh release upload "$TAG" \
+            freebuff-out/freebuff \
+            freebuff-out/tree-sitter.wasm \
+            freebuff-out/SHA256SUMS \
+            --clobber
+          echo "Published assets to https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
