@@ -48,22 +48,31 @@ jobs:
             termux/termux-docker:aarch64 \
             bash /workspace/termux/build-binary.sh
 
-      - name: Publish Android ARM64 release
+      - name: Replace releases with this Android ARM64 build
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          TAG="termux-android-arm64"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
-            --title "Freebuff for Termux (Android ARM64)" \
-            --notes "Rolling Android ARM64 build of Freebuff using AndroidTUI. Built from commit $GITHUB_SHA. Install and launch instructions are in the repository's termux/README.md." \
-            --target "$GITHUB_SHA" \
-            --prerelease
-          gh release upload "$TAG" \
+
+          # Only publish after the binary has built successfully. Remove every
+          # existing GitHub Release, including its tag, before creating this run's
+          # uniquely tagged release.
+          while IFS= read -r OLD_TAG; do
+            [ -n "$OLD_TAG" ] || continue
+            echo "Deleting previous release: $OLD_TAG"
+            gh release delete "$OLD_TAG" --yes --cleanup-tag
+          done < <(gh release list --limit 1000 --json tagName --jq '.[].tagName')
+
+          TAG="termux-android-arm64-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" \
             freebuff-out/freebuff \
             freebuff-out/tree-sitter.wasm \
             freebuff-out/SHA256SUMS \
-            --clobber
-          echo "Published assets to https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+            --title "Freebuff for Termux (Android ARM64) - Build ${GITHUB_RUN_NUMBER}" \
+            --notes "Fresh Android ARM64 build of Freebuff using AndroidTUI. Built from commit $GITHUB_SHA (workflow run $GITHUB_RUN_NUMBER, attempt $GITHUB_RUN_ATTEMPT). Install and launch instructions are in the repository's termux/README.md." \
+            --target "$GITHUB_SHA" \
+            --prerelease
+
+          echo "Published fresh release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
