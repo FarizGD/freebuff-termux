@@ -1,4 +1,4 @@
-name: Android Termux Native Renderer
+name: AndroidTUI Termux Build
 
 on:
   workflow_dispatch:
@@ -7,171 +7,39 @@ on:
     paths:
       - ".github/workflows/android-termux.yml"
       - "termux/**"
+      - "cli/**"
+      - "package.json"
+      - "bun.lock"
   pull_request:
     paths:
       - ".github/workflows/android-termux.yml"
       - "termux/**"
+      - "cli/**"
+      - "package.json"
+      - "bun.lock"
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-termux-renderer-${{ github.workflow }}-${{ github.ref }}
+  group: androidtui-termux-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-opentui:
-    name: OpenTUI 0.3.4 / Android ARM64
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      OPENTUI_VERSION: v0.3.4
-      OPENTUI_DIR: ${{ github.workspace }}/opentui
-      ANDROID_NDK_VERSION: 27.2.12479018
-    steps:
-      - name: Checkout Freebuff
-        uses: actions/checkout@v6
-
-      - name: Install pinned Zig
-        uses: mlugg/setup-zig@v2
-        with:
-          version: 0.15.2
-
-      - name: Install Android SDK and NDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-
-      - name: Install pinned Android NDK
-        run: sdkmanager --install "ndk;${ANDROID_NDK_VERSION}"
-
-      - name: Verify toolchain
-        run: |
-          zig version
-          test "$(zig version)" = "0.15.2"
-          test -d "$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION"
-
-      - name: Fetch matching OpenTUI source and apply Android patch
-        run: |
-          git clone --depth 1 --branch "$OPENTUI_VERSION" https://github.com/anomalyco/opentui.git "$OPENTUI_DIR"
-          git -C "$OPENTUI_DIR" rev-parse HEAD
-          test "$(git -C "$OPENTUI_DIR" describe --tags --exact-match)" = "$OPENTUI_VERSION"
-          git -C "$OPENTUI_DIR" apply "$GITHUB_WORKSPACE/termux/patches/opentui-0.3.4-android-bionic.patch"
-          git -C "$OPENTUI_DIR" apply "$GITHUB_WORKSPACE/termux/patches/opentui-0.3.4-android-runtime.patch"
-
-      - name: Configure Android Bionic sysroot
-        run: |
-          set -euo pipefail
-          SYSROOT="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
-          LIBDIR="$SYSROOT/usr/lib/aarch64-linux-android/29"
-          test -f "$LIBDIR/libdl.so"
-          test -f "$LIBDIR/libc.so"
-          cat > "$OPENTUI_DIR/packages/core/src/zig/android-libc.txt" <<EOF
-          include_dir=$SYSROOT/usr/include
-          sys_include_dir=$SYSROOT/usr/include/aarch64-linux-android
-          crt_dir=$LIBDIR
-          msvc_lib_dir=
-          kernel32_lib_dir=
-          gcc_dir=
-          EOF
-          cat "$OPENTUI_DIR/packages/core/src/zig/android-libc.txt"
-          echo "ANDROID_NDK_LIBDIR=$LIBDIR" >> "$GITHUB_ENV"
-
-      - name: Build Android ARM64 native renderer
-        working-directory: opentui/packages/core/src/zig
-        run: |
-          zig build -Dtarget=aarch64-linux-android -Doptimize=ReleaseFast -j2
-
-      - name: Verify Android shared library
-        run: |
-          set -euo pipefail
-          LIBRARY="$(find "$OPENTUI_DIR/packages/core" -type f -name 'libopentui.so' -print -quit)"
-          test -n "$LIBRARY"
-          file "$LIBRARY"
-          readelf -h "$LIBRARY"
-          readelf -h "$LIBRARY" | grep -q 'Machine:.*AArch64'
-          readelf -d "$LIBRARY" | grep -E 'NEEDED.*(libc.so|libdl.so)'
-          if readelf -d "$LIBRARY" | grep -q 'libpthread.so'; then
-            echo "Unexpected dependency on libpthread.so"
-            exit 1
-          fi
-          echo "ANDROID_RENDERER_LIBRARY=$LIBRARY" >> "$GITHUB_ENV"
-
-      - name: Package Android native module
-        run: |
-          set -euo pipefail
-          PACKAGE_DIR="$GITHUB_WORKSPACE/android-package/@opentui/core-android-arm64"
-          mkdir -p "$PACKAGE_DIR"
-          cp "$ANDROID_RENDERER_LIBRARY" "$PACKAGE_DIR/libopentui.so"
-          cat > "$PACKAGE_DIR/index.bun.js" <<'EOF'
-          const module = await import("./libopentui.so", { with: { type: "file" } })
-          export default module.default
-          EOF
-          cat > "$PACKAGE_DIR/index.js" <<'EOF'
-          import { fileURLToPath } from "node:url"
-          export default fileURLToPath(new URL("./libopentui.so", import.meta.url))
-          EOF
-          cat > "$PACKAGE_DIR/index.d.ts" <<'EOF'
-          declare const path: string
-          export default path
-          EOF
-          cat > "$PACKAGE_DIR/package.json" <<'EOF'
-          {
-            "name": "@opentui/core-android-arm64",
-            "version": "0.3.4",
-            "description": "Android ARM64 Bionic native renderer for @opentui/core 0.3.4",
-            "type": "module",
-            "main": "index.js",
-            "module": "index.js",
-            "types": "index.d.ts",
-            "exports": {
-              ".": {
-                "bun": "./index.bun.js",
-                "import": "./index.js",
-                "types": "./index.d.ts"
-              }
-            },
-            "os": ["android"],
-            "cpu": ["arm64"]
-          }
-          EOF
-          (cd "$PACKAGE_DIR" && sha256sum libopentui.so > SHA256SUMS)
-          test -s "$PACKAGE_DIR/libopentui.so"
-          test -s "$PACKAGE_DIR/index.bun.js"
-          test -s "$PACKAGE_DIR/package.json"
-          (cd "$PACKAGE_DIR" && sha256sum --check SHA256SUMS)
-          echo "Android package contents:"
-          find "$PACKAGE_DIR" -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
-
-      - name: Upload Android native module
-        uses: actions/upload-artifact@v6
-        with:
-          name: opentui-0.3.4-android-arm64
-          path: android-package/@opentui/core-android-arm64/
-          if-no-files-found: error
-          retention-days: 14
-
-  build-freebuff-binary:
-    name: Freebuff standalone / Android ARM64
-    needs: build-opentui
+  build-freebuff:
+    name: Freebuff + AndroidTUI / Android ARM64
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout Freebuff
         uses: actions/checkout@v6
-
-      - name: Download Android renderer artifact
-        uses: actions/download-artifact@v6
-        with:
-          name: opentui-0.3.4-android-arm64
-          path: android-package/@opentui/core-android-arm64
 
       - name: Prepare writable artifact directory
         run: |
           mkdir -p "$GITHUB_WORKSPACE/../freebuff-out"
           chmod 0777 "$GITHUB_WORKSPACE/../freebuff-out"
 
-      - name: Build standalone binary inside Termux/Bionic
+      - name: Build inside Termux/Bionic
         run: |
           docker run --rm \
             -v "$GITHUB_WORKSPACE:/workspace" \
@@ -180,10 +48,13 @@ jobs:
             termux/termux-docker:aarch64 \
             bash /workspace/termux/build-binary.sh
 
-      - name: Upload standalone Freebuff binary
+      - name: Upload Android ARM64 build
         uses: actions/upload-artifact@v6
         with:
-          name: freebuff-android-arm64
-          path: ../freebuff-out/freebuff
+          name: freebuff-androidtui-arm64
+          path: |
+            ../freebuff-out/freebuff
+            ../freebuff-out/tree-sitter.wasm
+            ../freebuff-out/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
