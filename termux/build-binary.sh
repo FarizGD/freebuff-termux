@@ -81,7 +81,7 @@ cd "$BUILD_ROOT"
 mkdir -p "$OUT_DIR"
 # The patched Bun running in this container is Bionic. This target deliberately
 # reuses that runtime as the compile base instead of downloading glibc Bun.
-bun build --compile --minify --target=bun-linux-arm64 cli/src/entry.ts --outfile "$OUT_DIR/freebuff"
+bun build --compile --minify --target=bun-linux-arm64 termux/entry.android.ts --outfile "$OUT_DIR/freebuff"
 
 [ -s "$OUT_DIR/freebuff" ] || fail "Compiler did not produce the executable."
 chmod 0755 "$OUT_DIR/freebuff"
