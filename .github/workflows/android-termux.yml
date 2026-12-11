@@ -56,9 +56,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Only publish after the binary has built successfully. Remove every
-          # existing GitHub Release, including its tag, before creating this run's
-          # uniquely tagged release.
+          # Publish only after the binary has built and passed smoke tests.
+          # Delete every previous Android release and tag, then create a stable
+          # release so /releases/latest/download works for the installer.
           while IFS= read -r OLD_TAG; do
             [ -n "$OLD_TAG" ] || continue
             echo "Deleting previous release: $OLD_TAG"
@@ -72,7 +72,6 @@ jobs:
             freebuff-out/SHA256SUMS \
             --title "Freebuff for Termux (Android ARM64) - Build ${GITHUB_RUN_NUMBER}" \
             --notes "Fresh Android ARM64 build of Freebuff using AndroidTUI. Built from commit $GITHUB_SHA (workflow run $GITHUB_RUN_NUMBER, attempt $GITHUB_RUN_ATTEMPT). Install and launch instructions are in the repository's termux/README.md." \
-            --target "$GITHUB_SHA" \
-            --prerelease
+            --target "$GITHUB_SHA"
 
-          echo "Published fresh release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+          echo "Published fresh stable release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
