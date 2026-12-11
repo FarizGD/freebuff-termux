@@ -12,29 +12,37 @@ This directory contains the Android/Termux porting work.
 
 ## Runtime bootstrap
 
-The device check confirms Android 15 / API 35, ARM64, Clang, and about 18 GB of free storage. Bun is not installed yet.
+The device check confirms Android 15 / API 35, ARM64, Clang, and about 18 GB of free storage. Bun is installed using the pinned Bionic-native Bun 1.4.5 build from [bd-loser/bun-termux](https://github.com/bd-loser/bun-termux).
 
-For the first runtime test, this port pins the Bionic-native Bun 1.4.5 build from [bd-loser/bun-termux](https://github.com/bd-loser/bun-termux). The installer:
-
-- accepts only the Termux aarch64 prefix;
-- downloads the exact release package;
-- verifies its SHA-256 before installation;
-- installs through Termux's `dpkg`;
-- refuses to overwrite an existing Bun installation.
-
-Run it from a checkout of this repository:
+Install from a checkout:
 
 ```sh
 bash termux/install-bun.sh
 ```
 
-Or run the same script directly from GitHub:
+Or install directly from GitHub:
 
 ```sh
 bash <(curl -fsSL https://raw.githubusercontent.com/FarizGD/freebuff-termux/main/termux/install-bun.sh)
 ```
 
-This installs Bun inside Termux only. It does not use root or modify Android system partitions. The upstream build documents Android/Bionic support, FFI, `bun install`, and native OpenTUI use. We still need to verify the exact Freebuff dependency graph and renderer compatibility before claiming the app works.
+The installer accepts only the Termux aarch64 prefix, downloads an exact release package, verifies its SHA-256, and refuses to overwrite an existing Bun installation. It installs only inside Termux and does not require root.
+
+## Runtime smoke test
+
+After installing Bun, run:
+
+```sh
+bun termux/smoke-runtime.ts
+```
+
+The test checks:
+- loading Bionic `libc.so` with `bun:ffi` and calling `getpid()`;
+- compiling a tiny C function with TinyCC and calling it through FFI;
+- spawning a child process;
+- optional HTTPS/DNS access to the npm registry.
+
+The test creates and removes a temporary directory under Termux's temporary directory. It does not install packages or change system settings. HTTPS/DNS failure is reported as a warning because some Android networks need the Bun DNS workaround.
 
 ## Why a native renderer build is required
 
@@ -56,19 +64,7 @@ Useful implementation references:
 
 ## Current compatibility status
 
-This is porting infrastructure, not a claim that the full CLI already runs on Android.
-
 The current Freebuff dependency is `@opentui/core@0.3.4` / `@opentui/react@0.3.4`. The referenced AndroidTUI packages are from a newer OpenTUI API generation. Do not replace the dependencies with a blind npm alias. First identify a compatible AndroidTUI revision or port the required native changes onto the matching upstream OpenTUI version, then run the CLI typecheck and renderer tests.
-
-## Environment check
-
-Run this from Termux:
-
-```sh
-bash termux/check-env.sh
-```
-
-The check is read-only. It does not install packages, change shell configuration, modify Android settings, or require root.
 
 ## Porting sequence
 
