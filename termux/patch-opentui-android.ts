@@ -36,9 +36,9 @@ for (let current = coreDir; ; current = dirname(current)) {
   }
 }
 
-const zigPath = resolve(coreDir, 'src/zig.ts')
+// OpenTUI's public TypeScript entrypoint imports the runtime implementation as ./zig.js.\nconst zigPath = resolve(coreDir, 'src/zig.js')
 if (!existsSync(zigPath)) {
-  throw new Error(`@opentui/core 0.3.4 source file is missing: ${zigPath}`)
+  throw new Error(`@opentui/core 0.3.4 runtime file is missing: ${zigPath}`)
 }
 
 const nativePackageDir = resolve(dirname(coreDir), 'core-android-arm64')
