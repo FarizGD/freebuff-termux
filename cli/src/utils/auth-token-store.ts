@@ -102,6 +102,10 @@ export function resolveSecretStore(params: {
 }): SecretStore | null {
   if (storeOverride !== undefined) return storeOverride
   if (getCliEnv().NODE_ENV === 'test') return null
+  // Termux has no macOS Keychain, Windows Credential Manager, or Linux
+  // Secret Service. Keep the bearer token in the existing owner-only
+  // credentials.json instead of attempting Bun.secrets on Android.
+  if (String(process.platform) === 'android') return null
   // A locally built binary: macOS ties the Keychain item to each binary's
   // ad-hoc signature, so every rebuild would ask for the login password.
   if (getCliEnv().CODEBUFF_LOCAL_BUILD === 'true') return null
