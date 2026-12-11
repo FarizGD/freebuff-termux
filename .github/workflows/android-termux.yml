@@ -150,3 +150,40 @@ jobs:
           path: android-package/@opentui/core-android-arm64/
           if-no-files-found: error
           retention-days: 14
+
+  build-freebuff-binary:
+    name: Freebuff standalone / Android ARM64
+    needs: build-opentui
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Freebuff
+        uses: actions/checkout@v6
+
+      - name: Download Android renderer artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: opentui-0.3.4-android-arm64
+          path: android-package/@opentui/core-android-arm64
+
+      - name: Prepare writable artifact directory
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/../freebuff-out"
+          chmod 0777 "$GITHUB_WORKSPACE/../freebuff-out"
+
+      - name: Build standalone binary inside Termux/Bionic
+        run: |
+          docker run --rm \\
+            -v "$GITHUB_WORKSPACE:/workspace" \\
+            -v "$GITHUB_WORKSPACE/../freebuff-out:/out" \\
+            -w /workspace \\
+            termux/termux-docker:aarch64 \\
+            bash /workspace/termux/build-binary.sh
+
+      - name: Upload standalone Freebuff binary
+        uses: actions/upload-artifact@v6
+        with:
+          name: freebuff-android-arm64
+          path: ../freebuff-out/freebuff
+          if-no-files-found: error
+          retention-days: 14
