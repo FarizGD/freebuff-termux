@@ -1,7 +1,7 @@
 diff --git a/packages/core/src/zig.ts b/packages/core/src/zig.ts
 --- a/packages/core/src/zig.ts
 +++ b/packages/core/src/zig.ts
-@@ -61,3 +61,9 @@
+@@ -61,3 +61,10 @@
  
  async function resolveNativePackage() {
 +
