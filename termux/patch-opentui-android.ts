@@ -2,7 +2,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const root = resolve(import.meta.dir, '..')
-const coreDir = resolve(root, 'node_modules/@opentui/core')
+const rootNodeModules = resolve(root, 'node_modules')
+const cliNodeModules = resolve(root, 'cli/node_modules')
+const nodeModules = existsSync(resolve(rootNodeModules, '@opentui/core/package.json'))
+  ? rootNodeModules
+  : cliNodeModules
+const coreDir = resolve(nodeModules, '@opentui/core')
 const packageJsonPath = resolve(coreDir, 'package.json')
 const zigPath = resolve(coreDir, 'src/zig.ts')
 const marker = '// FREEBUFF_ANDROID_NATIVE_RENDERER: keep Android on the exact 0.3.4 FFI ABI.'
@@ -35,7 +40,7 @@ if (!source.includes(marker)) {
   console.log('[OK] OpenTUI Android native-package resolver is already patched.')
 }
 
-const nativeLibrary = resolve(root, 'node_modules/@opentui/core-android-arm64/libopentui.so')
+const nativeLibrary = resolve(nodeModules, '@opentui/core-android-arm64/libopentui.so')
 if (!existsSync(nativeLibrary)) {
   throw new Error('Android renderer package is missing libopentui.so. Install the renderer artifact first.')
 }
