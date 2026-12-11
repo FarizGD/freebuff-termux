@@ -45,7 +45,7 @@ bun -e 'if (process.platform !== "android" || process.arch !== "arm64") process.
 printf '[Freebuff build] Bun runtime: %s (%s/%s)\n' "$(bun --version)" "$(bun -e 'process.stdout.write(process.platform)')" "$(bun -e 'process.stdout.write(process.arch)')"
 
 printf '[Freebuff build] Installing CLI workspace dependencies...\n'
-bun install --filter @codebuff/cli --frozen-lockfile
+bun install --frozen-lockfile
 
 printf '[Freebuff build] Installing Android OpenTUI native package...\n'
 bash termux/install-renderer.sh "$BUILD_ROOT/android-package/@opentui/core-android-arm64"
