@@ -10,7 +10,33 @@ This directory contains the Android/Termux porting work.
 - No root, PRoot, desktop server, or emulator required
 - Preserve Freebuff's existing agent runtime, authentication, API client, and CLI behavior
 
-## Why a native build is required
+## Runtime bootstrap
+
+The device check confirms Android 15 / API 35, ARM64, Clang, and about 18 GB of free storage. Bun is not installed yet.
+
+For the first runtime test, this port pins the Bionic-native Bun 1.4.5 build from [bd-loser/bun-termux](https://github.com/bd-loser/bun-termux). The installer:
+
+- accepts only the Termux aarch64 prefix;
+- downloads the exact release package;
+- verifies its SHA-256 before installation;
+- installs through Termux's `dpkg`;
+- refuses to overwrite an existing Bun installation.
+
+Run it from a checkout of this repository:
+
+```sh
+bash termux/install-bun.sh
+```
+
+Or run the same script directly from GitHub:
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/FarizGD/freebuff-termux/main/termux/install-bun.sh)
+```
+
+This installs Bun inside Termux only. It does not use root or modify Android system partitions. The upstream build documents Android/Bionic support, FFI, `bun install`, and native OpenTUI use. We still need to verify the exact Freebuff dependency graph and renderer compatibility before claiming the app works.
+
+## Why a native renderer build is required
 
 The current CLI uses Bun 1.3.14 and OpenTUI 0.3.4. The OpenTUI native renderer is a shared library, and the upstream Linux build cannot be assumed to load under Android's Bionic linker. Stock Bun also cannot be assumed to run correctly under Android's app seccomp policy.
 
@@ -47,7 +73,7 @@ The check is read-only. It does not install packages, change shell configuration
 ## Porting sequence
 
 1. Validate the target device and available build tools.
-2. Pin a Bun-for-Termux runtime and verify its Android seccomp behavior.
+2. Install and verify a pinned Bun-for-Termux runtime.
 3. Match the Android renderer API to Freebuff's current OpenTUI API.
 4. Add an Android-specific renderer/runtime build and packaging path.
 5. Add smoke tests for native loading, TTY input, rendering, and agent execution.
