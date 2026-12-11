@@ -20,7 +20,7 @@ fail() { printf '[Freebuff build] ERROR: %s\n' "$*" >&2; exit 1; }
 [ "$(uname -m)" = "aarch64" ] || fail "Expected an AArch64 build container."
 
 apt update -y
-apt install -y curl dpkg git python binutils
+apt install -y curl dpkg git python binutils nodejs
 
 rm -rf "$BUILD_ROOT"
 mkdir -p "$BUILD_ROOT"
