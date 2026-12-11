@@ -1,9 +1,9 @@
 // Android/Bionic entry point. Set Freebuff production configuration before
-// importing the CLI. Login happens on freebuff.com, and bearer-token API calls
-// must be sent to the same first-party service, not the legacy codebuff.com host.
+// importing the CLI. Both the browser login flow and authenticated API calls
+// use Freebuff's first-party production host.
 const defaults: Record<string, string> = {
   NEXT_PUBLIC_CB_ENVIRONMENT: "prod",
-  NEXT_PUBLIC_CODEBUFF_APP_URL: "https://codebuff.com",
+  NEXT_PUBLIC_CODEBUFF_APP_URL: "https://freebuff.com",
   NEXT_PUBLIC_FREEBUFF_APP_URL: "https://freebuff.com",
   NEXT_PUBLIC_SUPPORT_EMAIL: "support@freebuff.com",
   NEXT_PUBLIC_POSTHOG_API_KEY: "ci-not-a-key",
