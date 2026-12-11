@@ -100,3 +100,21 @@ The current Freebuff dependency is `@opentui/core@0.3.4` / `@opentui/react@0.3.4
 4. Package the Bionic renderer as `@opentui/core-android-arm64` and install it into the project without touching Android system files.
 5. Launch the original CLI through `termux/run.sh` and fix any Android-specific startup incompatibilities.
 6. Verify TTY input, terminal restoration, authentication, and a real agent request on the ARM64 Termux device.
+
+## Standalone Android binary (GitHub Actions)
+
+The same workflow now builds the full Freebuff CLI as one standalone Android/Bionic ARM64 executable. It builds OpenTUI first, then uses the pinned Bionic Bun runtime inside `termux/termux-docker:aarch64` to compile the existing CLI with `bun build --compile`. The native renderer is included as a Bun file asset and extracted by the existing renderer loader when needed.
+
+To build it, open **Actions → Android Termux Native Renderer → Run workflow**. After both jobs succeed, download the `freebuff-android-arm64` artifact. It contains the single executable named `freebuff`.
+
+On the Nubia A56, copy the executable into Termux and run:
+
+```sh
+chmod +x freebuff
+./freebuff --help
+./freebuff
+```
+
+No separate Bun installation, repository checkout, npm install, or renderer package is needed on the target device. Freebuff still writes its normal user configuration and extracts the native renderer to its writable cache when first launched. The binary is Android ARM64/Bionic only; it is not a Linux ARM64/glibc executable.
+
+The workflow validates the ELF architecture and runs the compiled CLI's help command in the Android build container. Interactive rendering and a real agent request still require final validation on a physical Termux device.
