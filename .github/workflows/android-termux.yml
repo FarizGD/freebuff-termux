@@ -74,6 +74,7 @@ jobs:
           gcc_dir=
           EOF
           cat "$OPENTUI_DIR/packages/core/src/zig/android-libc.txt"
+          echo "ANDROID_NDK_LIBDIR=$LIBDIR" >> "$GITHUB_ENV"
 
       - name: Build Android ARM64 native renderer
         working-directory: opentui/packages/core/src/zig
