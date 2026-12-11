@@ -4,22 +4,25 @@ Unofficial native Termux port of [Freebuff CLI](https://freebuff.com), using And
 
 - Android ARM64 (aarch64) only.
 - Runs directly in Termux, without root, PRoot, a desktop server, or an emulator.
-- The release includes the standalone executable and Tree-sitter WASM runtime.
+- Releases include the standalone executable and Tree-sitter WASM runtime.
 
 ## Install or update
 
 Run in Termux:
 
 ```bash
+pkg install curl coreutils ripgrep
 curl -fsSL https://raw.githubusercontent.com/FarizGD/freebuff-termux/main/termux/install.sh | bash
 ```
 
-The installer downloads the latest GitHub release, verifies its SHA256 checksums, and installs `freebuff` plus `tree-sitter.wasm` into `$PREFIX/bin`. Run the same command again any time to update.
+The installer downloads the latest stable GitHub release, verifies its SHA256 checksums, and installs `freebuff` plus `tree-sitter.wasm` into `$PREFIX/bin`. Run the same command again any time to update.
 
-Requirements: Termux on Android ARM64, `curl`, and `sha256sum`.
+Requirements: Termux on Android ARM64, `curl`, `sha256sum`, and `ripgrep`.
+
+Start Freebuff from the project directory you want it to work in:
 
 ```bash
-pkg install curl coreutils
+cd ~/your-project
 freebuff
 ```
 
@@ -45,7 +48,7 @@ The installer never reads or uploads your credentials.
 
 ## Manual installation
 
-Latest release: https://github.com/FarizGD/freebuff-termux/releases/latest
+Latest stable release: https://github.com/FarizGD/freebuff-termux/releases/latest
 
 Download `freebuff`, `tree-sitter.wasm`, and `SHA256SUMS` into one directory, then:
 
@@ -57,7 +60,7 @@ install -Dm644 tree-sitter.wasm "$PREFIX/bin/tree-sitter.wasm"
 
 ## Build and releases
 
-GitHub Actions builds the Android ARM64 binary inside the Bionic `termux/termux-docker:aarch64` environment. A release is published only after the build and smoke tests pass. Each successful non-PR build replaces the previous release.
+GitHub Actions builds the Android ARM64 binary inside the Bionic `termux/termux-docker:aarch64` environment. A release is published only after the build and smoke tests pass. Each successful non-PR build replaces the previous Android release and publishes a stable, non-prerelease release so the installer's `/releases/latest/download` URLs resolve correctly.
 
 - [GitHub Actions](https://github.com/FarizGD/freebuff-termux/actions)
 - [Latest release](https://github.com/FarizGD/freebuff-termux/releases/latest)
