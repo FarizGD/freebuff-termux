@@ -44,7 +44,7 @@ The test checks:
 
 The test creates and removes a temporary directory under Termux's temporary directory. It does not install packages or change system settings. HTTPS/DNS failure is reported as a warning because some Android networks need the Bun DNS workaround.
 
-## Why a native renderer build is required
+## Android native renderer build (GitHub Actions)\n\nThe experimental cross-build workflow is `.github/workflows/android-termux.yml`. It checks out the exact OpenTUI `v0.3.4` source used by Freebuff, installs Zig `0.15.2` (the version pinned by that OpenTUI release), and attempts an Android ARM64/Bionic shared-library build. The workflow verifies that the output is an AArch64 ELF and uploads it as the `opentui-0.3.4-android-arm64` artifact for 14 days.\n\nRun it from **Actions → Android Termux Native Renderer → Run workflow**, or let a change under `termux/` trigger it. This first workflow is a build-validation stage, not yet a complete Freebuff package: the renderer still needs to be integrated with the CLI's native-bundle loader and tested on a real Termux device. A successful AArch64 ELF check alone does not prove that Android's dynamic linker can load it.\n\n## Why a native renderer build is required
 
 The current CLI uses Bun 1.3.14 and OpenTUI 0.3.4. The OpenTUI native renderer is a shared library, and the upstream Linux build cannot be assumed to load under Android's Bionic linker. Stock Bun also cannot be assumed to run correctly under Android's app seccomp policy.
 
