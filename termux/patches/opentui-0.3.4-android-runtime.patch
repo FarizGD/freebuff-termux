@@ -1,0 +1,13 @@
+diff --git a/packages/core/src/zig.ts b/packages/core/src/zig.ts
+--- a/packages/core/src/zig.ts
++++ b/packages/core/src/zig.ts
+@@ -61,6 +61,12 @@
+ 
+ async function resolveNativePackage() {
++  // FREEBUFF_ANDROID_NATIVE_RENDERER: keep Android on the exact 0.3.4 FFI ABI.
++  if (process.platform === "android") {
++    // @ts-ignore Android package is supplied by the Freebuff Termux build.
++    if (process.arch === "arm64") return await import("@opentui/core-android-arm64")
++  }
++
+   if (process.platform === "darwin") {

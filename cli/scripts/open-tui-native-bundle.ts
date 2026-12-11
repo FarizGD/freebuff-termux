@@ -302,6 +302,7 @@ function getOpenTuiNativeLibrary(platform: NodeJS.Platform): string | null {
     case 'darwin':
       return 'libopentui.dylib'
     case 'linux':
+    case 'android':
       return 'libopentui.so'
     default:
       return null

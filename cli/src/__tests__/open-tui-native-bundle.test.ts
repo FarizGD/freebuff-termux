@@ -129,6 +129,56 @@ describe('OpenTUI native bundle identity', () => {
   })
 })
 
+
+describe('Android native bundle identity', () => {
+  const ANDROID_TARGET = { platform: 'android', arch: 'arm64' } as const
+
+  test('accepts the Android Bionic package for Android ARM64', () => {
+    testRoot = mkdtempSync(join(tmpdir(), 'opentui-native-bundle-test-'))
+    const packageDir = join(testRoot, '@opentui', 'core-android-arm64')
+    mkdirSync(packageDir, { recursive: true })
+    writeFileSync(
+      join(packageDir, 'package.json'),
+      JSON.stringify({
+        name: '@opentui/core-android-arm64',
+        version: CURRENT_VERSION,
+        os: ['android'],
+        cpu: ['arm64'],
+      }),
+    )
+    writeFileSync(join(packageDir, 'index.bun.js'), 'export default "native"')
+    writeFileSync(join(packageDir, 'libopentui.so'), 'android-bionic-so')
+
+    sealOpenTuiNativeBundle(packageDir, CURRENT_VERSION, ANDROID_TARGET)
+    expect(getValidBundleVersion(packageDir, ANDROID_TARGET)).toBe(CURRENT_VERSION)
+  })
+
+  test('rejects an Android package for Linux ARM64', () => {
+    testRoot = mkdtempSync(join(tmpdir(), 'opentui-native-bundle-test-'))
+    const packageDir = join(testRoot, '@opentui', 'core-android-arm64')
+    mkdirSync(packageDir, { recursive: true })
+    writeFileSync(
+      join(packageDir, 'package.json'),
+      JSON.stringify({
+        name: '@opentui/core-android-arm64',
+        version: CURRENT_VERSION,
+        os: ['android'],
+        cpu: ['arm64'],
+      }),
+    )
+    writeFileSync(join(packageDir, 'index.bun.js'), 'export default "native"')
+    writeFileSync(join(packageDir, 'libopentui.so'), 'android-bionic-so')
+
+    expect(() =>
+      sealOpenTuiNativeBundle(
+        packageDir,
+        CURRENT_VERSION,
+        { platform: 'linux', arch: 'arm64' },
+      ),
+    ).toThrow('is incomplete or incompatible')
+  })
+})
+
 describe('OpenTUI native bundle recovery', () => {
   test('reuses a complete matching bundle', () => {
     const packageDir = createPackageDir()

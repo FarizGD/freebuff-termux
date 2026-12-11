@@ -50,7 +50,7 @@ The experimental workflow is `.github/workflows/android-termux.yml`. It checks o
 
 Run it from **Actions → Android Termux Native Renderer → Run workflow**, or let a change under `termux/` trigger it. On success, the workflow verifies an AArch64 ELF with Bionic dependencies and uploads it as `opentui-0.3.4-android-arm64` for 14 days.
 
-This is still a build-validation stage, not a complete Freebuff package. The renderer must subsequently be integrated with the CLI native-bundle loader and tested on a real Termux device. An ELF architecture check alone does not prove that Android's dynamic linker can load it.
+This workflow now packages the verified library as the matching `@opentui/core-android-arm64` module, including Bun's file-asset entry point and a SHA-256 manifest. The CLI-side native-bundle validator recognizes the Android target. The matching OpenTUI 0.3.4 runtime patch and Termux installer are being added so the module can be loaded by the existing FFI renderer path. A successful cross-build still does not prove the Android dynamic linker can load it; that requires an on-device smoke test.
 
 ## Why a native renderer build is required
 
@@ -78,7 +78,7 @@ The current Freebuff dependency is `@opentui/core@0.3.4` / `@opentui/react@0.3.4
 
 1. Validate the target device and available build tools.
 2. Install and verify a pinned Bun-for-Termux runtime.
-3. Match the Android renderer API to Freebuff's current OpenTUI API.
-4. Add an Android-specific renderer/runtime build and packaging path.
+3. Keep the renderer API pinned to Freebuff's OpenTUI 0.3.4 and add the Android native-package resolution branch.
+4. Package the Bionic renderer as `@opentui/core-android-arm64` and install it into the project without touching Android system files.
 5. Add smoke tests for native loading, TTY input, rendering, and agent execution.
 6. Test on a real ARM64 Termux device before calling the port usable.
