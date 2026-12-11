@@ -36,14 +36,14 @@ jobs:
 
       - name: Prepare writable artifact directory
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/../freebuff-out"
-          chmod 0777 "$GITHUB_WORKSPACE/../freebuff-out"
+          mkdir -p "$GITHUB_WORKSPACE/freebuff-out"
+          chmod 0777 "$GITHUB_WORKSPACE/freebuff-out"
 
       - name: Build inside Termux/Bionic
         run: |
           docker run --rm \
             -v "$GITHUB_WORKSPACE:/workspace" \
-            -v "$GITHUB_WORKSPACE/../freebuff-out:/out" \
+            -v "$GITHUB_WORKSPACE/freebuff-out:/out" \
             -w /workspace \
             termux/termux-docker:aarch64 \
             bash /workspace/termux/build-binary.sh
@@ -53,8 +53,8 @@ jobs:
         with:
           name: freebuff-androidtui-arm64
           path: |
-            ../freebuff-out/freebuff
-            ../freebuff-out/tree-sitter.wasm
-            ../freebuff-out/SHA256SUMS
+            freebuff-out/freebuff
+            freebuff-out/tree-sitter.wasm
+            freebuff-out/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
