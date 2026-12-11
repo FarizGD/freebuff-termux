@@ -11,6 +11,17 @@ BUN_SHA256="c97b4b43bae445cc6b30af5b9e0f371541639b73d491ea33e51989af4fb75f05"
 BUN_URL="https://github.com/bd-loser/bun-termux/releases/download/v${BUN_VERSION}/${BUN_DEB}"
 ANDROIDTUI_VERSION="0.5.14"
 
+# Freebuff validates its client environment even for --version/--help.
+# CI-only placeholders satisfy the schema without requiring production secrets.
+export NEXT_PUBLIC_CB_ENVIRONMENT="${NEXT_PUBLIC_CB_ENVIRONMENT:-prod}"
+export NEXT_PUBLIC_CODEBUFF_APP_URL="${NEXT_PUBLIC_CODEBUFF_APP_URL:-https://codebuff.com}"
+export NEXT_PUBLIC_SUPPORT_EMAIL="${NEXT_PUBLIC_SUPPORT_EMAIL:-support@freebuff.com}"
+export NEXT_PUBLIC_POSTHOG_API_KEY="${NEXT_PUBLIC_POSTHOG_API_KEY:-ci-not-a-key}"
+export NEXT_PUBLIC_POSTHOG_HOST_URL="${NEXT_PUBLIC_POSTHOG_HOST_URL:-https://us.i.posthog.com}"
+export NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-ci-not-a-key}"
+export NEXT_PUBLIC_STRIPE_CUSTOMER_PORTAL="${NEXT_PUBLIC_STRIPE_CUSTOMER_PORTAL:-https://billing.stripe.com/p/login/test}"
+export NEXT_PUBLIC_WEB_PORT="${NEXT_PUBLIC_WEB_PORT:-3000}"
+
 fail() { printf '[Freebuff build] ERROR: %s\n' "$*" >&2; exit 1; }
 
 [ -d "$WORKSPACE/cli" ] || fail "Repository checkout is missing at $WORKSPACE"
