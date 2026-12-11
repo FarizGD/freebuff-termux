@@ -28,9 +28,13 @@ if (typeof ffi.dlopen !== "function") {
 }
 ' || fail "The active Bun runtime is not the verified Android/Bionic build."
 
-CORE="$ROOT/node_modules/@opentui/core"
-REACT="$ROOT/node_modules/@opentui/react"
-NATIVE="$ROOT/node_modules/@opentui/core-android-arm64/libopentui.so"
+NODE_MODULES="$ROOT/node_modules"
+if [ ! -f "$NODE_MODULES/@opentui/core/package.json" ] && [ -f "$ROOT/cli/node_modules/@opentui/core/package.json" ]; then
+  NODE_MODULES="$ROOT/cli/node_modules"
+fi
+CORE="$NODE_MODULES/@opentui/core"
+REACT="$NODE_MODULES/@opentui/react"
+NATIVE="$NODE_MODULES/@opentui/core-android-arm64/libopentui.so"
 
 [ -f "$CORE/package.json" ] || fail "CLI dependencies are missing. Install the repository's @codebuff/cli workspace dependencies first."
 [ -f "$REACT/package.json" ] || fail "@opentui/react is missing. Install CLI workspace dependencies first."
