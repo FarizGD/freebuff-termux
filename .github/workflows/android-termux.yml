@@ -173,11 +173,11 @@ jobs:
 
       - name: Build standalone binary inside Termux/Bionic
         run: |
-          docker run --rm \\
-            -v "$GITHUB_WORKSPACE:/workspace" \\
-            -v "$GITHUB_WORKSPACE/../freebuff-out:/out" \\
-            -w /workspace \\
-            termux/termux-docker:aarch64 \\
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -v "$GITHUB_WORKSPACE/../freebuff-out:/out" \
+            -w /workspace \
+            termux/termux-docker:aarch64 \
             bash /workspace/termux/build-binary.sh
 
       - name: Upload standalone Freebuff binary
