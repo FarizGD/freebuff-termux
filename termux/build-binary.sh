@@ -45,7 +45,10 @@ bun -e 'if (process.platform !== "android" || process.arch !== "arm64") process.
 printf '[Freebuff build] Bun runtime: %s (%s/%s)\n' "$(bun --version)" "$(bun -e 'process.stdout.write(process.platform)')" "$(bun -e 'process.stdout.write(process.arch)')"
 
 printf '[Freebuff build] Installing CLI workspace dependencies...\n'
-bun install --frozen-lockfile
+# Native install hooks are not needed for the CLI bundle. In particular, the
+# root workspace's canvas package invokes node-gyp, which is unavailable in
+# the Android/Bionic container and is not used by the Termux CLI runtime.
+bun install --frozen-lockfile --ignore-scripts
 
 printf '[Freebuff build] Installing Android OpenTUI native package...\n'
 bash termux/install-renderer.sh "$BUILD_ROOT/android-package/@opentui/core-android-arm64"
