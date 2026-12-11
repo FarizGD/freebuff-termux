@@ -1,7 +1,7 @@
 diff --git a/packages/core/src/zig/build.zig b/packages/core/src/zig/build.zig
 --- a/packages/core/src/zig/build.zig
 +++ b/packages/core/src/zig/build.zig
-@@ -165,8 +165,10 @@ fn addNativeAudioDependencies(
+@@ -165,7 +165,9 @@ fn addNativeAudioDependencies(
          .macos => addMacOSSystemLibraries(b, artifact, macos_sdk_path.?),
          .linux => {
              artifact.linkSystemLibrary("dl");
@@ -12,7 +12,7 @@ diff --git a/packages/core/src/zig/build.zig b/packages/core/src/zig/build.zig
          },
          else => {},
      }
-@@ -365,6 +367,11 @@ fn buildTarget(
+@@ -365,4 +367,9 @@ fn buildTarget(
          .linkage = .dynamic,
      });
  
