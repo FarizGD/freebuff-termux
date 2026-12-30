@@ -19,6 +19,19 @@ human_bytes() {
   }'
 }
 
+now_seconds() {
+  local t=""
+  if [ -n "${EPOCHREALTIME:-}" ]; then
+    t="${EPOCHREALTIME/,/.}"
+  else
+    t="$(date +%s.%N 2>/dev/null || true)"
+  fi
+  case "$t" in
+    ''|*[!0-9.]*) t="$(date +%s 2>/dev/null || printf 0)" ;;
+  esac
+  printf '%s\n' "$t"
+}
+
 progress_line() {
   awk -v s="$1" -v t="$2" -v st="$3" -v nw="$4" '
     function hb(b) {
@@ -34,7 +47,7 @@ progress_line() {
     }
     BEGIN {
       el = nw - st
-      if (el <= 0) el = 0.001
+      if (el < 0.25) el = 0.25
       sp = s / el
       if (t > 0) {
         pct = 100 * s / t
@@ -71,13 +84,13 @@ download() {
 
   curl -fLsS --retry 3 "$url" -o "$dest" 2>"$tmp/curl.err" &
   pid=$!
-  start="$(cut -d' ' -f1 /proc/uptime)"
+  start="$(now_seconds)"
 
   if [ -t 1 ]; then
     while kill -0 "$pid" 2>/dev/null; do
       sleep 0.25
       size="$(stat -c %s "$dest" 2>/dev/null || printf 0)"
-      now="$(cut -d' ' -f1 /proc/uptime)"
+      now="$(now_seconds)"
       line="$(progress_line "$size" "$total" "$start" "$now")"
       printf '\r\033[K%s' "$line"
     done
@@ -89,7 +102,7 @@ download() {
   set -e
 
   size="$(stat -c %s "$dest" 2>/dev/null || printf 0)"
-  now="$(cut -d' ' -f1 /proc/uptime)"
+  now="$(now_seconds)"
   line="$(progress_line "$size" "$total" "$start" "$now")"
   if [ -t 1 ]; then
     printf '\r\033[K%s\n' "$line"
