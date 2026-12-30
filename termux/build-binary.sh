@@ -14,7 +14,7 @@ ANDROIDTUI_VERSION="0.5.14"
 # Freebuff validates its client environment even for --version/--help.
 # CI-only placeholders satisfy the schema without requiring production secrets.
 export NEXT_PUBLIC_CB_ENVIRONMENT="${NEXT_PUBLIC_CB_ENVIRONMENT:-prod}"
-export NEXT_PUBLIC_CODEBUFF_APP_URL="${NEXT_PUBLIC_CODEBUFF_APP_URL:-https://codebuff.com}"
+export NEXT_PUBLIC_CODEBUFF_APP_URL="${NEXT_PUBLIC_CODEBUFF_APP_URL:-https://www.codebuff.com}"
 export NEXT_PUBLIC_FREEBUFF_APP_URL="${NEXT_PUBLIC_FREEBUFF_APP_URL:-https://freebuff.com}"
 export NEXT_PUBLIC_SUPPORT_EMAIL="${NEXT_PUBLIC_SUPPORT_EMAIL:-support@freebuff.com}"
 export NEXT_PUBLIC_POSTHOG_API_KEY="${NEXT_PUBLIC_POSTHOG_API_KEY:-ci-not-a-key}"
@@ -70,7 +70,7 @@ NATIVE="$BUILD_ROOT/node_modules/@opentui/core-android-arm64/libopentui.so"
 CORE_META="$(bun -e 'const p=JSON.parse(await Bun.file(process.argv[1]).text()); console.log(p.name+"@"+p.version)' "$CORE")"
 REACT_META="$(bun -e 'const p=JSON.parse(await Bun.file(process.argv[1]).text()); console.log(p.name+"@"+p.version)' "$REACT")"
 [ "$CORE_META" = "@androidtui/core@${ANDROIDTUI_VERSION}" ] || fail "Unexpected core package: $CORE_META"
-[ "$REACT_META" = "@androidtui/react@${ANDROIDTUI_VERSION}" ] || fail "Unexpected React package: $REACT_META"
+[ "$REACT_META" = "@androidtui/react@${ANDROIDTUI_VERSION}" ] || fail "Unexpected react package: $REACT_META"
 printf '[Freebuff build] Resolved %s and %s\n' "$CORE_META" "$REACT_META"
 
 printf '[Freebuff build] Generating bundled agent registry...\n'

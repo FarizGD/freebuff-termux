@@ -33,7 +33,7 @@ If `freebuff` is not found after installation, reopen Termux or ensure `$PREFIX/
 The upstream Freebuff CLI deliberately uses two different production hosts:
 
 - `https://freebuff.com` for the browser device-login flow (`NEXT_PUBLIC_FREEBUFF_APP_URL`).
-- `https://codebuff.com` for authenticated SDK/API requests (`NEXT_PUBLIC_CODEBUFF_APP_URL`, which defaults through the SDK `WEBSITE_URL`).
+- `https://www.codebuff.com` for authenticated SDK/API requests (`NEXT_PUBLIC_CODEBUFF_APP_URL`, which defaults through the SDK `WEBSITE_URL`). Use the `www` host: the apex `codebuff.com` redirects with a 301, which can drop the `Authorization` header on the cross-origin redirect and make a fresh sign-in fail with an invalid API key error.
 
 The Android entry point preserves this split. The API base must **not** be changed to `freebuff.com`: the browser login page and authenticated API are served from different origins.
 
